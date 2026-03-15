@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eid Poster Generator</title>
+    <style>
+        /* സ്റ്റൈലിംഗ് ഭാഗം */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 500px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* പോസ്റ്റർ ഡിസ്‌പ്ലേ ചെയ്യുന്ന കാൻവാസ് */
+        #posterCanvas {
+            border: 2px solid #ddd;
+            max-width: 100%;
+            height: auto;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        .controls {
+            margin-top: 20px;
+        }
+
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #e67e00;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>ഈദ് പോസ്റ്റർ ജനറേറ്റർ</h2>
+        <p>നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്ത് പോസ്റ്റർ തയ്യാറാക്കൂ!</p>
+
+        <div class="controls">
+            <input type="file" id="imageLoader" accept="image/*">
+            <br>
+            <button id="downloadBtn" style="display:none;">പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക</button>
+        </div>
+
+        <canvas id="posterCanvas"></canvas>
+    </div>
+
+    <script>
+        const imageLoader = document.getElementById('imageLoader');
+        const canvas = document.getElementById('posterCanvas');
+        const ctx = canvas.getContext('2d');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        // നിങ്ങൾ അപ്‌ലോഡ് ചെയ്ത ഫ്രെയിം ഇമേജിന്റെ ലിങ്ക് ഇവിടെ നൽകുക
+        const frameImage = new Image();
+        frameImage.src = 'Eidgreet.jpg'; // ഫയൽ സെയിം ഫോൾഡറിൽ വേണം
+
+        // പേജ് ലോഡാകുമ്പോൾ ഫ്രെയിം മാത്രം കാണിക്കാൻ
+        frameImage.onload = function() {
+            canvas.width = frameImage.width;
+            canvas.height = frameImage.height;
+            ctx.drawImage(frameImage, 0, 0);
+        };
+
+        // ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുമ്പോൾ പ്രവർത്തിക്കുന്നത്
+        imageLoader.addEventListener('change', (e) => {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const userImg = new Image();
+                userImg.onload = function() {
+                    // കാൻവാസ് ക്ലിയർ ചെയ്യുക
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    // 1. ആദ്യം യൂസർ അപ്‌ലോഡ് ചെയ്ത ഫോട്ടോ വരയ്ക്കുക
+                    // ഫ്രെയിമിലെ കറുത്ത ഭാഗത്തിന് ഏകദേശം മധ്യത്തിലായി വരണം
+                    // ഇതിന്റെ അളവുകൾ ഫ്രെയിമിന് അനുസരിച്ച് മാറ്റം വരുത്തേണ്ടി വരും
+                    const photoWidth = 550; 
+                    const photoHeight = 550;
+                    const x = (canvas.width / 2) - (photoWidth / 2);
+                    const y = 150; // ഫ്രെയിമിലെ വിടവിനനുസരിച്ച് ഇത് മാറ്റുക
+
+                    ctx.drawImage(userImg, x, y, photoWidth, photoHeight);
+
+                    // 2. അതിനു മുകളിൽ ഈദ് ഫ്രെയിം വരയ്ക്കുക
+                    ctx.drawImage(frameImage, 0, 0);
+                    
+                    downloadBtn.style.display = 'inline-block';
+                }
+                userImg.src = event.target.result;
+            }
+            reader.readAsDataURL(e.target.files[0]);
+        });
+
+        // ഡൗൺലോഡ് ചെയ്യാനുള്ള ഫംഗ്ഷൻ
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'Eid_Mubarak_Poster.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    </script>
+
+</body>
+</html>
